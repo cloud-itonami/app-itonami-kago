@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kago under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objRideRequest = defineObject({
   apiName: "RideRequest",
   displayName: "Ride Request",
   pluralDisplayName: "Ride Requests",
-  description: "A passenger-initiated request for a ride, tracked through its lifecycle from creation to completion.",
+  description: "A passenger-initiated request for a ride, tracking lifecycle from creation through dispatch and completion.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     passengerId: str(),
-    originLat: dbl(),
-    originLng: dbl(),
-    destinationLat: dbl(),
-    destinationLng: dbl(),
-    requestedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pickupLat: dbl(),
+    pickupLon: dbl(),
+    dropoffLat: dbl(),
+    dropoffLon: dbl(),
+    status: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,25 @@ export const objDriverUnit = defineObject({
   apiName: "DriverUnit",
   displayName: "Driver Unit",
   pluralDisplayName: "Driver Units",
-  description: "A registered driver entity available for ride dispatch, with operational state and vehicle assignment.",
+  description: "A registered driver entity with operational status, vehicle details, and dispatch eligibility.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     driverName: str(),
-    vehiclePlate: str(),
+    vehicleType: str(),
+    licensePlate: str(),
+    isAvailable: bool(),
     currentLat: dbl(),
-    currentLng: dbl(),
-    isOnline: bool(),
-    lastSeenAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    currentLon: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,70 +184,24 @@ export const objDispatchRoute = defineObject({
   apiName: "DispatchRoute",
   displayName: "Dispatch Route",
   pluralDisplayName: "Dispatch Routes",
-  description: "A computed route assignment linking a ride request to a driver unit, including estimated travel metrics.",
+  description: "A computed route connecting a pickup point to a dropoff point, assigned to a driver for a ride request.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    assignedDriverId: str(),
-    estimatedDurationMin: int(),
+    routeCode: str(),
     estimatedDistanceKm: dbl(),
-    dispatchedAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objServiceManifest = defineObject({
-  apiName: "ServiceManifest",
-  displayName: "Service Manifest",
-  pluralDisplayName: "Service Manifests",
-  description: "A kotodama.jsonld service manifest defining routes, triggers, KV stores, and governance policies for the kago appview.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    manifestId: str(),
-    hostDomain: str(),
-    routeCount: int(),
-    triggerCount: int(),
-    governanceEnabled: bool(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppviewArtifact = defineObject({
-  apiName: "AppviewArtifact",
-  displayName: "Appview Artifact",
-  pluralDisplayName: "Appview Artifacts",
-  description: "A build artifact or source file within the ClojureScript appview, tracked for provenance and migration status.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    filePath: str(),
-    artifactType: str(),
-    byteSize: int(),
-    isMigrated: bool(),
-    sourceRevision: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    estimatedDurationMin: int(),
+    assignedDriverId: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,21 +211,78 @@ export const objOperatorRunbook = defineObject({
   apiName: "OperatorRunbook",
   displayName: "Operator Runbook",
   pluralDisplayName: "Operator Runbooks",
-  description: "An operational procedure document (e.g., operator-quickstart.md) governing how operators interact with the kago platform.",
+  description: "An operational procedure document governing dispatch operations, with verification and approval workflow.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     runbookTitle: str(),
-    docPath: str(),
-    sectionCount: int(),
+    runbookVersion: str(),
     isVerified: bool(),
-    lastUpdatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verifiedBy: str(),
+    verifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objServiceManifest = defineObject({
+  apiName: "ServiceManifest",
+  displayName: "Service Manifest",
+  pluralDisplayName: "Service Manifests",
+  description: "A declarative manifest describing route, trigger, KV, and governance configuration for a kago service deployment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    manifestName: str(),
+    serviceSlug: str(),
+    routeCount: int(),
+    triggerCount: int(),
+    deployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAppviewArtifact = defineObject({
+  apiName: "AppviewArtifact",
+  displayName: "Appview Artifact",
+  pluralDisplayName: "Appview Artifacts",
+  description: "A build artifact produced from the ClojureScript appview, tracked through migration and validation lifecycle.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactDigest: str(),
+    buildPipeline: str(),
+    isMigrated: bool(),
+    sourceRevision: str(),
+    builtAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -264,95 +325,141 @@ export const linkDispatchRouteAssignedDriver = defineLink({
   toMany: {
     object: objDriverUnit,
     metadata: {
-      apiName: "dispatchRoutes",
-      displayName: "dispatchRoutes",
-      pluralDisplayName: "dispatchRoutes",
+      apiName: "operatingRoutes",
+      displayName: "operatingRoutes",
+      pluralDisplayName: "operatingRoutes",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkServiceManifestContainsArtifact = defineLink({
-  apiName: "serviceManifestContainsArtifact",
+export const linkServiceManifestGovernsAppview = defineLink({
+  apiName: "serviceManifestGovernsAppview",
   one: {
     object: objServiceManifest,
     metadata: {
-      apiName: "containedArtifacts",
-      displayName: "containedArtifacts",
-      pluralDisplayName: "containedArtifacts",
+      apiName: "governedArtifacts",
+      displayName: "governedArtifacts",
+      pluralDisplayName: "governedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAppviewArtifact,
     metadata: {
-      apiName: "containingManifest",
-      displayName: "containingManifest",
-      pluralDisplayName: "containingManifest",
+      apiName: "governingManifest",
+      displayName: "governingManifest",
+      pluralDisplayName: "governingManifest",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOperatorRunbookGovernsManifest = defineLink({
-  apiName: "operatorRunbookGovernsManifest",
+export const linkOperatorRunbookCoversService = defineLink({
+  apiName: "operatorRunbookCoversService",
   one: {
     object: objOperatorRunbook,
     metadata: {
-      apiName: "governedManifests",
-      displayName: "governedManifests",
-      pluralDisplayName: "governedManifests",
+      apiName: "coveredServices",
+      displayName: "coveredServices",
+      pluralDisplayName: "coveredServices",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objServiceManifest,
     metadata: {
-      apiName: "governingRunbook",
-      displayName: "governingRunbook",
-      pluralDisplayName: "governingRunbook",
+      apiName: "coveringRunbooks",
+      displayName: "coveringRunbooks",
+      pluralDisplayName: "coveringRunbooks",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppviewArtifactBelongsToManifest = defineLink({
-  apiName: "appviewArtifactBelongsToManifest",
+export const linkAppviewArtifactMigratedFrom = defineLink({
+  apiName: "appviewArtifactMigratedFrom",
   one: {
     object: objAppviewArtifact,
     metadata: {
-      apiName: "manifestMemberships",
-      displayName: "manifestMemberships",
-      pluralDisplayName: "manifestMemberships",
+      apiName: "migrationRunbooks",
+      displayName: "migrationRunbooks",
+      pluralDisplayName: "migrationRunbooks",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objServiceManifest,
+    object: objOperatorRunbook,
     metadata: {
-      apiName: "memberArtifacts",
-      displayName: "memberArtifacts",
-      pluralDisplayName: "memberArtifacts",
+      apiName: "migratedArtifacts",
+      displayName: "migratedArtifacts",
+      pluralDisplayName: "migratedArtifacts",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kagoRideDispatchToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kagoRideDispatchGovernedRecords",
+      displayName: "kagoRideDispatchGovernedRecords",
+      pluralDisplayName: "kagoRideDispatchGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRideRequest,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kagoRideDispatchToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kagoRideDispatchDomainItems",
+      displayName: "kagoRideDispatchDomainItems",
+      pluralDisplayName: "kagoRideDispatchDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRideRequest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCreateRideRequest = defineCreateObjectAction({
   objectType: objRideRequest,
   apiName: "create-ride-request",
   displayName: "Create Ride Request",
-  description: "Creates a new ride request record with origin/destination coordinates and initial status of 'requested'.",
+  description: "Creates a new ride request with pickup and dropoff coordinates, setting initial status to pending.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     passengerId: reqStr(),
-    originLat: reqDbl(),
-    originLng: reqDbl(),
+    pickupLat: reqDbl(),
+    pickupLon: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -365,32 +472,13 @@ export const actionDispatchDriverToRoute = defineCreateObjectAction({
   objectType: objDispatchRoute,
   apiName: "dispatch-driver-to-route",
   displayName: "Dispatch Driver to Route",
-  description: "Assigns an available driver unit to an active dispatch route and sets the route to active status.",
+  description: "Assigns an available driver unit to a dispatch route and activates the route for execution.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    assignedDriverId: reqStr(),
-    estimatedDurationMin: reqInt(),
+    routeCode: reqStr(),
     estimatedDistanceKm: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCancelRideRequest = defineCreateObjectAction({
-  objectType: objRideRequest,
-  apiName: "cancel-ride-request",
-  displayName: "Cancel Ride Request",
-  description: "Marks a ride request as cancelled and deactivates any associated dispatch routes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    passengerId: reqStr(),
-    originLat: reqDbl(),
-    originLng: reqDbl(),
+    estimatedDurationMin: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -403,13 +491,13 @@ export const actionRegisterDriverUnit = defineCreateObjectAction({
   objectType: objDriverUnit,
   apiName: "register-driver-unit",
   displayName: "Register Driver Unit",
-  description: "Registers a new driver unit with vehicle information and sets initial online status.",
+  description: "Registers a new driver unit with vehicle details and sets availability to true.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     driverName: reqStr(),
-    vehiclePlate: reqStr(),
-    currentLat: reqDbl(),
+    vehicleType: reqStr(),
+    licensePlate: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,13 +510,13 @@ export const actionVerifyOperatorRunbook = defineCreateObjectAction({
   objectType: objOperatorRunbook,
   apiName: "verify-operator-runbook",
   displayName: "Verify Operator Runbook",
-  description: "Marks an operator runbook as verified after confirming its procedures against live system measurements.",
+  description: "Marks an operator runbook as verified by the specified operator, recording the verification timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     runbookTitle: reqStr(),
-    docPath: reqStr(),
-    sectionCount: reqInt(),
+    runbookVersion: reqStr(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -441,13 +529,13 @@ export const actionMigrateAppviewArtifact = defineCreateObjectAction({
   objectType: objAppviewArtifact,
   apiName: "migrate-appview-artifact",
   displayName: "Migrate Appview Artifact",
-  description: "Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size.",
+  description: "Marks an appview artifact as migrated from the source repository revision, recording the migration digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    filePath: reqStr(),
-    artifactType: reqStr(),
-    byteSize: reqInt(),
+    artifactDigest: reqStr(),
+    buildPipeline: reqStr(),
+    isMigrated: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

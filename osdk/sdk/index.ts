@@ -1,5 +1,4 @@
 export {
-  cancelRideRequest,
   createRideRequest,
   dispatchDriverToRoute,
   migrateAppviewArtifact,
@@ -15,6 +14,8 @@ export {
   AppviewArtifact,
   DispatchRoute,
   DriverUnit,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OperatorRunbook,
   RideRequest,
   ServiceManifest,

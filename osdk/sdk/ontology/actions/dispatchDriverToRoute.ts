@@ -11,22 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace dispatchDriverToRoute {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     assignedDriverId: {
       displayName: 'AssignedDriverId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    dispatchedAt: {
-      displayName: 'DispatchedAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -65,11 +71,23 @@ export namespace dispatchDriverToRoute {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    routeCode: {
+      displayName: 'RouteCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace dispatchDriverToRoute {
   };
 
   /**
-   * Assigns an available driver unit to an active dispatch route and sets the route to active status.
+   * Assigns an available driver unit to a dispatch route and activates the route for execution.
    */
   export interface Params {
-    readonly assignedDriverId: ActionParam.PrimitiveType<'string'>;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly assignedDriverId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly dispatchedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,7 +127,11 @@ export namespace dispatchDriverToRoute {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly routeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace dispatchDriverToRoute {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assigns an available driver unit to an active dispatch route and sets the route to active status.
+     * Assigns an available driver unit to a dispatch route and activates the route for execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: dispatchDriverToRoute.Params,
@@ -132,29 +156,32 @@ export namespace dispatchDriverToRoute {
 }
 
 /**
- * Assigns an available driver unit to an active dispatch route and sets the route to active status.
+ * Assigns an available driver unit to a dispatch route and activates the route for execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assignedDriverId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [assignedDriverId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [dispatchedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"double">} estimatedDistanceKm
  * @param {ActionParam.PrimitiveType<"integer">} estimatedDurationMin
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} routeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface dispatchDriverToRoute extends ActionDefinition<dispatchDriverToRoute.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'dispatchDriverToRoute';
-    description: 'Assigns an available driver unit to an active dispatch route and sets the route to active status.';
+    description: 'Assigns an available driver unit to a dispatch route and activates the route for execution.';
     displayName: 'Dispatch Driver to Route';
     modifiedEntities: {
       DispatchRoute: {

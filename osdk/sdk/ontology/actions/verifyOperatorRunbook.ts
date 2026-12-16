@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyOperatorRunbook {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    docPath: {
-      displayName: 'DocPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -50,14 +50,20 @@ export namespace verifyOperatorRunbook {
     isVerified: {
       displayName: 'IsVerified';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    lastUpdatedAt: {
-      displayName: 'LastUpdatedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runbookTitle: {
       displayName: 'RunbookTitle';
@@ -65,11 +71,11 @@ export namespace verifyOperatorRunbook {
       nullable: false;
       type: 'string';
     };
-    sectionCount: {
-      displayName: 'SectionCount';
+    runbookVersion: {
+      displayName: 'RunbookVersion';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,15 +89,27 @@ export namespace verifyOperatorRunbook {
       nullable: false;
       type: 'string';
     };
+    verifiedAt: {
+      displayName: 'VerifiedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    verifiedBy: {
+      displayName: 'VerifiedBy';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Marks an operator runbook as verified after confirming its procedures against live system measurements.
+   * Marks an operator runbook as verified by the specified operator, recording the verification timestamp.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly docPath: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +119,29 @@ export namespace verifyOperatorRunbook {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isVerified: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastUpdatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runbookTitle: ActionParam.PrimitiveType<'string'>;
 
-    readonly sectionCount: ActionParam.PrimitiveType<'integer'>;
+    readonly runbookVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly verifiedBy?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an operator runbook as verified after confirming its procedures against live system measurements.
+     * Marks an operator runbook as verified by the specified operator, recording the verification timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyOperatorRunbook.Params,
@@ -132,29 +156,32 @@ export namespace verifyOperatorRunbook {
 }
 
 /**
- * Marks an operator runbook as verified after confirming its procedures against live system measurements.
+ * Marks an operator runbook as verified by the specified operator, recording the verification timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} docPath
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isVerified
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runbookTitle
- * @param {ActionParam.PrimitiveType<"integer">} sectionCount
+ * @param {ActionParam.PrimitiveType<"string">} runbookVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [verifiedBy]
  */
 export interface verifyOperatorRunbook extends ActionDefinition<verifyOperatorRunbook.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyOperatorRunbook';
-    description: 'Marks an operator runbook as verified after confirming its procedures against live system measurements.';
+    description: 'Marks an operator runbook as verified by the specified operator, recording the verification timestamp.';
     displayName: 'Verify Operator Runbook';
     modifiedEntities: {
       OperatorRunbook: {

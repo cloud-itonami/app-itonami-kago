@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ServiceManifest } from './ServiceManifest.js';
+import type { AppviewArtifact } from './AppviewArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +18,40 @@ import type {
 
 export namespace OperatorRunbook {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'docPath'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
-    | 'lastUpdatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runbookTitle'
-    | 'sectionCount'
+    | 'runbookVersion'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt'
+    | 'verifiedBy';
 
   export interface Links {
-    readonly governedManifests: ServiceManifest.ObjectSet;
+    readonly coveredServices: ServiceManifest.ObjectSet;
+    readonly migratedArtifacts: $SingleLinkAccessor<AppviewArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DocPath'
+     *   display name: 'CreatedAt'
      */
-    readonly docPath: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +85,15 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +103,9 @@ export namespace OperatorRunbook {
     /**
      *   property status: active
      *
-     *   display name: 'SectionCount'
+     *   display name: 'RunbookVersion'
      */
-    readonly sectionCount: $PropType['integer'] | undefined;
+    readonly runbookVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +118,18 @@ export namespace OperatorRunbook {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedBy'
+     */
+    readonly verifiedBy: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +160,7 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     strictProps: OperatorRunbook.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OperatorRunbook';
-    description: 'An operational procedure document (e.g., operator-quickstart.md) governing how operators interact with the kago platform.';
+    description: 'An operational procedure document governing dispatch operations, with verification and approval workflow.';
     displayName: 'Operator Runbook';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedManifests: $ObjectMetadata.Link<ServiceManifest, true>;
+      coveredServices: $ObjectMetadata.Link<ServiceManifest, true>;
+      migratedArtifacts: $ObjectMetadata.Link<AppviewArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,15 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DocPath'
+       *   display name: 'CreatedAt'
        */
-      docPath: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +227,15 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +245,9 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SectionCount'
+       *   display name: 'RunbookVersion'
        */
-      sectionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      runbookVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +260,18 @@ export interface OperatorRunbook extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedBy'
+       */
+      verifiedBy: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.OperatorRunbook';
     status: 'ACTIVE';

@@ -17,25 +17,34 @@ import type {
 
 export namespace DriverUnit {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currentLat'
-    | 'currentLng'
+    | 'currentLon'
     | 'driverName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOnline'
-    | 'lastSeenAt'
+    | 'isAvailable'
+    | 'licensePlate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vehiclePlate';
+    | 'vehicleType';
 
   export interface Links {
-    readonly dispatchRoutes: $SingleLinkAccessor<DispatchRoute>;
+    readonly operatingRoutes: $SingleLinkAccessor<DispatchRoute>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +60,9 @@ export namespace DriverUnit {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentLng'
+     *   display name: 'CurrentLon'
      */
-    readonly currentLng: $PropType['double'] | undefined;
+    readonly currentLon: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -87,15 +96,27 @@ export namespace DriverUnit {
     /**
      *   property status: active
      *
-     *   display name: 'IsOnline'
+     *   display name: 'IsAvailable'
      */
-    readonly isOnline: $PropType['boolean'] | undefined;
+    readonly isAvailable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'LicensePlate'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly licensePlate: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,9 +132,9 @@ export namespace DriverUnit {
     /**
      *   property status: active
      *
-     *   display name: 'VehiclePlate'
+     *   display name: 'VehicleType'
      */
-    readonly vehiclePlate: $PropType['string'] | undefined;
+    readonly vehicleType: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +165,7 @@ export interface DriverUnit extends $ObjectTypeDefinition {
     strictProps: DriverUnit.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DriverUnit';
-    description: 'A registered driver entity available for ride dispatch, with operational state and vehicle assignment.';
+    description: 'A registered driver entity with operational status, vehicle details, and dispatch eligibility.';
     displayName: 'Driver Unit';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface DriverUnit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatchRoutes: $ObjectMetadata.Link<DispatchRoute, false>;
+      operatingRoutes: $ObjectMetadata.Link<DispatchRoute, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +207,9 @@ export interface DriverUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentLng'
+       *   display name: 'CurrentLon'
        */
-      currentLng: $PropertyDef<'double', 'nullable', 'single'>;
+      currentLon: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +243,27 @@ export interface DriverUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOnline'
+       *   display name: 'IsAvailable'
        */
-      isOnline: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAvailable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'LicensePlate'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      licensePlate: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,9 +279,9 @@ export interface DriverUnit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VehiclePlate'
+       *   display name: 'VehicleType'
        */
-      vehiclePlate: $PropertyDef<'string', 'nullable', 'single'>;
+      vehicleType: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.DriverUnit';
     status: 'ACTIVE';

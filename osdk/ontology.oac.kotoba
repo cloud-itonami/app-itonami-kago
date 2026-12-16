@@ -6,57 +6,65 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kago")
   (:iri-base "https://itonami.cloud/ns/kago-ride-dispatch#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kago-ride-dispatch/RideRequest
     (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/passengerId :kago-ride-dispatch/originLat :kago-ride-dispatch/originLng :kago-ride-dispatch/destinationLat :kago-ride-dispatch/destinationLng :kago-ride-dispatch/requestedAt])
-    (:invariant "status must follow the ordered sequence: requested, matched, in-progress, completed; cancelled is a terminal state reachable from requested")
-    (:meaning "Enforces that a RideRequest transitions only through valid lifecycle states (requested → matched → in-progress → completed) and never revert"))
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/passengerId :kago-ride-dispatch/pickupLat :kago-ride-dispatch/pickupLon :kago-ride-dispatch/dropoffLat :kago-ride-dispatch/dropoffLon :kago-ride-dispatch/status])
+    (:invariant "status must follow the ordered sequence: pending, dispatched, completed; no backward transitions are permitted.")
+    (:meaning "Enforces that a RideRequest transitions monotonically through pending → dispatched → completed without skipping states."))
 
   (class :kago-ride-dispatch/DriverUnit
     (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/driverName :kago-ride-dispatch/vehiclePlate :kago-ride-dispatch/currentLat :kago-ride-dispatch/currentLng :kago-ride-dispatch/isOnline :kago-ride-dispatch/lastSeenAt])
-    (:invariant "For any DriverUnit, at most one DispatchRoute with isActive=true may reference it as assignedDriverId.")
-    (:meaning "Ensures that a DriverUnit cannot be assigned to more than one active DispatchRoute simultaneously."))
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/driverName :kago-ride-dispatch/vehicleType :kago-ride-dispatch/licensePlate :kago-ride-dispatch/isAvailable :kago-ride-dispatch/currentLat :kago-ride-dispatch/currentLon])
+    (:invariant "A DriverUnit with isAvailable=false must not appear as assignedDriverId in any active DispatchRoute.")
+    (:meaning "Ensures a DriverUnit cannot be assigned to multiple active DispatchRoutes simultaneously."))
 
   (class :kago-ride-dispatch/DispatchRoute
     (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/assignedDriverId :kago-ride-dispatch/estimatedDurationMin :kago-ride-dispatch/estimatedDistanceKm :kago-ride-dispatch/dispatchedAt :kago-ride-dispatch/isActive])
-    (:invariant "sourceRevision must be a non-empty 40-character hex string matching the pattern of a git commit hash.")
-    (:meaning "Guarantees that every AppviewArtifact linked to a ServiceManifest carries a valid sourceRevision traceable to the etzhayyim/root monorepo."))
-
-  (class :kago-ride-dispatch/ServiceManifest
-    (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
-    (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/manifestId :kago-ride-dispatch/hostDomain :kago-ride-dispatch/routeCount :kago-ride-dispatch/triggerCount :kago-ride-dispatch/governanceEnabled :kago-ride-dispatch/lastModifiedAt])
-    (:invariant "A ServiceManifest with governanceEnabled=true must be linked to at least one OperatorRunbook where isVerified=true.")
-    (:meaning "Prevents ServiceManifests from being operated under an unverified OperatorRunbook."))
-
-  (class :kago-ride-dispatch/AppviewArtifact
-    (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
-    (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/filePath :kago-ride-dispatch/artifactType :kago-ride-dispatch/byteSize :kago-ride-dispatch/isMigrated :kago-ride-dispatch/sourceRevision])
-    (:invariant "No objectType in this ontology may assert the existence of backend ride-hailing implementation; all references to backend must be marked as")
-    (:meaning "Encapsulates the boundary between the appview (frontend) and the absent backend (component.wasm), ensuring no ontology object claims backend"))
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/routeCode :kago-ride-dispatch/estimatedDistanceKm :kago-ride-dispatch/estimatedDurationMin :kago-ride-dispatch/assignedDriverId :kago-ride-dispatch/activatedAt])
+    (:invariant "Every ServiceManifest must have at least one linked OperatorRunbook where isVerified=true.")
+    (:meaning "Guarantees that a ServiceManifest cannot be deployed without at least one verified OperatorRunbook covering it."))
 
   (class :kago-ride-dispatch/OperatorRunbook
     (:extends [:kotoba/Resource])
-    (:implements [:kago-ride-dispatch/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kago-ride-dispatch/entityId)
-    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/runbookTitle :kago-ride-dispatch/docPath :kago-ride-dispatch/sectionCount :kago-ride-dispatch/isVerified :kago-ride-dispatch/lastUpdatedAt])
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/runbookTitle :kago-ride-dispatch/runbookVersion :kago-ride-dispatch/isVerified :kago-ride-dispatch/verifiedBy :kago-ride-dispatch/verifiedAt])
+    (:invariant "isMigrated=true requires both sourceRevision and artifactDigest to be non-null and artifactDigest must match the validationDigest prefix.")
+    (:meaning "Ensures AppviewArtifact migration is only permitted when the source revision is recorded and the artifact digest is stable."))
+
+  (class :kago-ride-dispatch/ServiceManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kago-ride-dispatch/entityId)
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/manifestName :kago-ride-dispatch/serviceSlug :kago-ride-dispatch/routeCount :kago-ride-dispatch/triggerCount :kago-ride-dispatch/deployedAt])
+    (:invariant "If ServiceManifest.egressPermitted=false, no linked AppviewArtifact may declare outbound network calls in its build pipeline.")
+    (:meaning "Enforces that outbound network access is governed by the ServiceManifest egressPermitted flag and the ADR-2608130100 green-cross policy."))
+
+  (class :kago-ride-dispatch/AppviewArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kago-ride-dispatch/entityId)
+    (:required [:kago-ride-dispatch/entityId :kago-ride-dispatch/artifactDigest :kago-ride-dispatch/buildPipeline :kago-ride-dispatch/isMigrated :kago-ride-dispatch/sourceRevision :kago-ride-dispatch/builtAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An operational procedure document (e.g., operator-quickstart.md) governing how operators interact with the kago platform."))
+    (:meaning "A build artifact produced from the ClojureScript appview, tracked through migration and validation lifecycle."))
 
   (relation :kago-ride-dispatch/rideRequestAssignedRoute
     (:from :kago-ride-dispatch/RideRequest)
@@ -68,55 +76,61 @@
     (:to :kago-ride-dispatch/DriverUnit)
     (:foreign-key :kago-ride-dispatch/entityId))
 
-  (relation :kago-ride-dispatch/serviceManifestContainsArtifact
+  (relation :kago-ride-dispatch/serviceManifestGovernsAppview
     (:from :kago-ride-dispatch/ServiceManifest)
     (:to :kago-ride-dispatch/AppviewArtifact)
     (:foreign-key :kago-ride-dispatch/entityId))
 
-  (relation :kago-ride-dispatch/operatorRunbookGovernsManifest
+  (relation :kago-ride-dispatch/operatorRunbookCoversService
     (:from :kago-ride-dispatch/OperatorRunbook)
     (:to :kago-ride-dispatch/ServiceManifest)
     (:foreign-key :kago-ride-dispatch/entityId))
 
-  (relation :kago-ride-dispatch/appviewArtifactBelongsToManifest
+  (relation :kago-ride-dispatch/appviewArtifactMigratedFrom
     (:from :kago-ride-dispatch/AppviewArtifact)
-    (:to :kago-ride-dispatch/ServiceManifest)
+    (:to :kago-ride-dispatch/OperatorRunbook)
     (:foreign-key :kago-ride-dispatch/entityId))
+
+  (cross-relation :kago-ride-dispatch/kagoRideDispatchToRepositoryAnchor
+    (:from :kago-ride-dispatch/RideRequest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kago-ride-dispatch/repositoryAnchorId))
+
+  (cross-relation :kago-ride-dispatch/kagoRideDispatchToCanonicalParent
+    (:from :kago-ride-dispatch/RideRequest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kago-ride-dispatch/canonicalTargetId))
 
   (action :kago-ride-dispatch/create-ride-request
     (:target :kago-ride-dispatch/RideRequest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new ride request record with origin/destination coordinates and initial status of 'requested'."))
+    (:meaning "Creates a new ride request with pickup and dropoff coordinates, setting initial status to pending."))
 
   (action :kago-ride-dispatch/dispatch-driver-to-route
     (:target :kago-ride-dispatch/DispatchRoute)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Assigns an available driver unit to an active dispatch route and sets the route to active status."))
-
-  (action :kago-ride-dispatch/cancel-ride-request
-    (:target :kago-ride-dispatch/RideRequest)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a ride request as cancelled and deactivates any associated dispatch routes."))
+    (:meaning "Assigns an available driver unit to a dispatch route and activates the route for execution."))
 
   (action :kago-ride-dispatch/register-driver-unit
     (:target :kago-ride-dispatch/DriverUnit)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new driver unit with vehicle information and sets initial online status."))
+    (:meaning "Registers a new driver unit with vehicle details and sets availability to true."))
 
   (action :kago-ride-dispatch/verify-operator-runbook
     (:target :kago-ride-dispatch/OperatorRunbook)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an operator runbook as verified after confirming its procedures against live system measurements."))
+    (:meaning "Marks an operator runbook as verified by the specified operator, recording the verification timestamp."))
 
   (action :kago-ride-dispatch/migrate-appview-artifact
     (:target :kago-ride-dispatch/AppviewArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size."))
+    (:meaning "Marks an appview artifact as migrated from the source repository revision, recording the migration digest."))
 
 )

@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace migrateAppviewArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactType: {
-      displayName: 'ArtifactType';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    byteSize: {
-      displayName: 'ByteSize';
+    buildPipeline: {
+      displayName: 'BuildPipeline';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    builtAt: {
+      displayName: 'BuiltAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,12 +59,6 @@ export namespace migrateAppviewArtifact {
       nullable: false;
       type: 'string';
     };
-    filePath: {
-      displayName: 'FilePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -62,8 +68,20 @@ export namespace migrateAppviewArtifact {
     isMigrated: {
       displayName: 'IsMigrated';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceRevision: {
       displayName: 'SourceRevision';
@@ -86,12 +104,16 @@ export namespace migrateAppviewArtifact {
   };
 
   /**
-   * Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size.
+   * Marks an appview artifact as migrated from the source repository revision, recording the migration digest.
    */
   export interface Params {
-    readonly artifactType: ActionParam.PrimitiveType<'string'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+    readonly buildPipeline: ActionParam.PrimitiveType<'string'>;
+
+    readonly builtAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +123,13 @@ export namespace migrateAppviewArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filePath: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMigrated?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isMigrated: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceRevision?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -117,7 +141,7 @@ export namespace migrateAppviewArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size.
+     * Marks an appview artifact as migrated from the source repository revision, recording the migration digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: migrateAppviewArtifact.Params,
@@ -132,21 +156,24 @@ export namespace migrateAppviewArtifact {
 }
 
 /**
- * Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size.
+ * Marks an appview artifact as migrated from the source repository revision, recording the migration digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactType
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"string">} buildPipeline
+ * @param {ActionParam.PrimitiveType<"timestamp">} [builtAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} filePath
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isMigrated]
+ * @param {ActionParam.PrimitiveType<"boolean">} isMigrated
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [sourceRevision]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace migrateAppviewArtifact {
 export interface migrateAppviewArtifact extends ActionDefinition<migrateAppviewArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'migrateAppviewArtifact';
-    description: 'Records the migration of an appview artifact from the etzhayyim/root monorepo, capturing source revision and byte size.';
+    description: 'Marks an appview artifact as migrated from the source repository revision, recording the migration digest.';
     displayName: 'Migrate Appview Artifact';
     modifiedEntities: {
       AppviewArtifact: {
