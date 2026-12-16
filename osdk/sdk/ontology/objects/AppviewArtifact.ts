@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ServiceManifest } from './ServiceManifest.js';
+import type { OperatorRunbook } from './OperatorRunbook.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,37 +18,52 @@ import type {
 
 export namespace AppviewArtifact {
   export type PropertyKeys =
-    | 'artifactType'
-    | 'byteSize'
+    | 'artifactDigest'
+    | 'buildPipeline'
+    | 'builtAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
     | 'isMigrated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceRevision'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingManifest: $SingleLinkAccessor<ServiceManifest>;
-    readonly manifestMemberships: ServiceManifest.ObjectSet;
+    readonly governingManifest: $SingleLinkAccessor<ServiceManifest>;
+    readonly migrationRunbooks: OperatorRunbook.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactType'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactType: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'BuildPipeline'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly buildPipeline: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuiltAt'
+     */
+    readonly builtAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,12 +91,6 @@ export namespace AppviewArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -90,6 +100,18 @@ export namespace AppviewArtifact {
      *   display name: 'IsMigrated'
      */
     readonly isMigrated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +160,7 @@ export interface AppviewArtifact extends $ObjectTypeDefinition {
     strictProps: AppviewArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AppviewArtifact';
-    description: 'A build artifact or source file within the ClojureScript appview, tracked for provenance and migration status.';
+    description: 'A build artifact produced from the ClojureScript appview, tracked through migration and validation lifecycle.';
     displayName: 'Appview Artifact';
     icon: {
       type: 'blueprint';
@@ -147,14 +169,14 @@ export interface AppviewArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingManifest: $ObjectMetadata.Link<ServiceManifest, false>;
-      manifestMemberships: $ObjectMetadata.Link<ServiceManifest, true>;
+      governingManifest: $ObjectMetadata.Link<ServiceManifest, false>;
+      migrationRunbooks: $ObjectMetadata.Link<OperatorRunbook, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,15 +185,27 @@ export interface AppviewArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactType'
+       *   display name: 'ArtifactDigest'
        */
-      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'BuildPipeline'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      buildPipeline: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuiltAt'
+       */
+      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,12 +233,6 @@ export interface AppviewArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -214,6 +242,18 @@ export interface AppviewArtifact extends $ObjectTypeDefinition {
        *   display name: 'IsMigrated'
        */
       isMigrated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

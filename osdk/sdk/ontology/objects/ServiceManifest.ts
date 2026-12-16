@@ -18,33 +18,46 @@ import type {
 
 export namespace ServiceManifest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'governanceEnabled'
     | 'governanceStatus'
-    | 'hostDomain'
-    | 'lastModifiedAt'
-    | 'manifestId'
+    | 'manifestName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'routeCount'
+    | 'serviceSlug'
     | 'triggerCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containedArtifacts: AppviewArtifact.ObjectSet;
-    readonly governingRunbook: $SingleLinkAccessor<OperatorRunbook>;
-    readonly memberArtifacts: $SingleLinkAccessor<AppviewArtifact>;
+    readonly coveringRunbooks: $SingleLinkAccessor<OperatorRunbook>;
+    readonly governedArtifacts: AppviewArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -66,39 +79,39 @@ export namespace ServiceManifest {
     /**
      *   property status: active
      *
-     *   display name: 'GovernanceEnabled'
-     */
-    readonly governanceEnabled: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HostDomain'
+     *   display name: 'ManifestName'
      */
-    readonly hostDomain: $PropType['string'] | undefined;
+    readonly manifestName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly manifestId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RouteCount'
      */
     readonly routeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ServiceSlug'
+     */
+    readonly serviceSlug: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -147,7 +160,7 @@ export interface ServiceManifest extends $ObjectTypeDefinition {
     strictProps: ServiceManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ServiceManifest';
-    description: 'A kotodama.jsonld service manifest defining routes, triggers, KV stores, and governance policies for the kago appview.';
+    description: 'A declarative manifest describing route, trigger, KV, and governance configuration for a kago service deployment.';
     displayName: 'Service Manifest';
     icon: {
       type: 'blueprint';
@@ -156,15 +169,14 @@ export interface ServiceManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containedArtifacts: $ObjectMetadata.Link<AppviewArtifact, true>;
-      governingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
-      memberArtifacts: $ObjectMetadata.Link<AppviewArtifact, false>;
+      coveringRunbooks: $ObjectMetadata.Link<OperatorRunbook, false>;
+      governedArtifacts: $ObjectMetadata.Link<AppviewArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,9 +185,21 @@ export interface ServiceManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,39 +221,39 @@ export interface ServiceManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernanceEnabled'
-       */
-      governanceEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HostDomain'
+       *   display name: 'ManifestName'
        */
-      hostDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'RepositoryAnchorId'
        */
-      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RouteCount'
        */
       routeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ServiceSlug'
+       */
+      serviceSlug: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

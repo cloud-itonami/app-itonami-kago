@@ -18,16 +18,19 @@ import type {
 
 export namespace DispatchRoute {
   export type PropertyKeys =
+    | 'activatedAt'
     | 'assignedDriverId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'dispatchedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'estimatedDistanceKm'
     | 'estimatedDurationMin'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routeCode'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -40,21 +43,27 @@ export namespace DispatchRoute {
     /**
      *   property status: active
      *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'AssignedDriverId'
      */
     readonly assignedDriverId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DispatchedAt'
+     *   display name: 'CreatedAt'
      */
-    readonly dispatchedAt: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +103,21 @@ export namespace DispatchRoute {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouteCode'
+     */
+    readonly routeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface DispatchRoute extends $ObjectTypeDefinition {
     strictProps: DispatchRoute.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DispatchRoute';
-    description: 'A computed route assignment linking a ride request to a driver unit, including estimated travel metrics.';
+    description: 'A computed route connecting a pickup point to a dropoff point, assigned to a driver for a ride request.';
     displayName: 'Dispatch Route';
     icon: {
       type: 'blueprint';
@@ -148,10 +169,10 @@ export interface DispatchRoute extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       assignedDrivers: $ObjectMetadata.Link<DriverUnit, true>;
@@ -164,21 +185,27 @@ export interface DispatchRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'AssignedDriverId'
        */
       assignedDriverId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DispatchedAt'
+       *   display name: 'CreatedAt'
        */
-      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +245,21 @@ export interface DispatchRoute extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouteCode'
+       */
+      routeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
